@@ -1,0 +1,9 @@
+{
+  "0|email|provider_a": ["", false],
+  "0|email|provider_b": ["one@exampleco.invalid", true],
+  "0|title|provider_a": ["Head of Growth (dummy)", true],
+  "0|company_domain|provider_b": ["exampleco.invalid", true],
+  "2|email|provider_a": ["", false],
+  "2|email|provider_b": ["", false],
+  "2|email|pattern_guess": ["three@nodata.invalid", false]
+}

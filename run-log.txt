@@ -1,0 +1,41 @@
+$ python3 waterfall.py
+Waterfall run on dummy data only. No API calls, no real people or companies.
+
+- row 0 email: provider_a empty, cost 1, next
+- row 0 email: filled by provider_b (verified), cost 2, stop
+- row 0 title: filled by provider_a (verified), cost 1, stop
+- row 0 company_domain: filled by provider_b (verified), cost 1, stop
+- row 1 email: already filled, skipped, cost 0
+- row 1 title: already filled, skipped, cost 0
+- row 1 company_domain: already filled, skipped, cost 0
+- row 2 email: provider_a empty, cost 1, next
+- row 2 email: provider_b empty, cost 2, next
+- row 2 email: pattern_guess returned unverified 'three@nodata.invalid', held, not written
+- row 2 email: waterfall exhausted, left empty, fail closed
+- row 2 title: provider_a empty, cost 1, next
+- row 2 title: provider_c empty, cost 1, next
+- row 2 title: waterfall exhausted, left empty, fail closed
+- row 2 company_domain: provider_b empty, cost 1, next
+- row 2 company_domain: provider_c empty, cost 1, next
+- row 2 company_domain: waterfall exhausted, left empty, fail closed
+
+Total dummy cost units: 12
+
+name,company,email,title,company_domain
+Dummy One,ExampleCo Demo,one@exampleco.invalid,Head of Growth (dummy),exampleco.invalid
+Dummy Two,Sample Inc Demo,two@sample.invalid,VP Sales (dummy),sample.invalid
+Dummy Three,NoData Demo,,,
+
+$ python3 -m unittest discover -v
+test_already_filled_row_costs_nothing (test_waterfall.TestWaterfall.test_already_filled_row_costs_nothing) ... ok
+test_custom_results_are_respected (test_waterfall.TestWaterfall.test_custom_results_are_respected) ... ok
+test_exhausted_waterfall_fails_closed (test_waterfall.TestWaterfall.test_exhausted_waterfall_fails_closed) ... ok
+test_sample_files_load (test_waterfall.TestWaterfall.test_sample_files_load) ... ok
+test_total_dummy_cost (test_waterfall.TestWaterfall.test_total_dummy_cost) ... ok
+test_unverified_pattern_guess_is_held_not_written (test_waterfall.TestWaterfall.test_unverified_pattern_guess_is_held_not_written) ... ok
+test_verified_value_fills_and_stops (test_waterfall.TestWaterfall.test_verified_value_fills_and_stops) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.001s
+
+OK
