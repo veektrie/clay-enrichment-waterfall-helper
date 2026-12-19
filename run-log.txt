@@ -1,41 +1,133 @@
 $ python3 waterfall.py
 Waterfall run on dummy data only. No API calls, no real people or companies.
 
+- row 0 company_domain: filled by provider_b (verified, confidence 0.95), cost 2, stop
 - row 0 email: provider_a empty, cost 1, next
-- row 0 email: filled by provider_b (verified), cost 2, stop
-- row 0 title: filled by provider_a (verified), cost 1, stop
-- row 0 company_domain: filled by provider_b (verified), cost 1, stop
+- row 0 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 0 title: filled by provider_a (verified, confidence 0.92), cost 1, stop
+- row 0 linkedin_url: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 0 employee_band: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 1 company_domain: already filled, skipped, cost 0
 - row 1 email: already filled, skipped, cost 0
 - row 1 title: already filled, skipped, cost 0
-- row 1 company_domain: already filled, skipped, cost 0
+- row 1 linkedin_url: already filled, skipped, cost 0
+- row 1 employee_band: already filled, skipped, cost 0
+- row 2 company_domain: provider_b empty, cost 2, next
+- row 2 company_domain: provider_c empty, cost 1, next
+- row 2 company_domain: waterfall exhausted, left empty, fail closed
 - row 2 email: provider_a empty, cost 1, next
 - row 2 email: provider_b empty, cost 2, next
-- row 2 email: pattern_guess returned unverified 'three@nodata.invalid', held, not written
+- row 2 email: provider_d premium fallback gated to tier_1 accounts, skipped
+- row 2 email: pattern_guess returned 'three@nodata.invalid' (unverified, confidence 0.24), held (hold_unverified), not written, cost 0, next
 - row 2 email: waterfall exhausted, left empty, fail closed
 - row 2 title: provider_a empty, cost 1, next
 - row 2 title: provider_c empty, cost 1, next
+- row 2 title: provider_d premium fallback gated to tier_1 accounts, skipped
 - row 2 title: waterfall exhausted, left empty, fail closed
-- row 2 company_domain: provider_b empty, cost 1, next
-- row 2 company_domain: provider_c empty, cost 1, next
-- row 2 company_domain: waterfall exhausted, left empty, fail closed
+- row 2 linkedin_url: provider_c empty, cost 1, next
+- row 2 linkedin_url: provider_d premium fallback gated to tier_1 accounts, skipped
+- row 2 linkedin_url: waterfall exhausted, left empty, fail closed
+- row 2 employee_band: provider_c empty, cost 1, next
+- row 2 employee_band: provider_b empty, cost 2, next
+- row 2 employee_band: waterfall exhausted, left empty, fail closed
+- row 3: duplicate of row 0 (Dummy One), served from dedupe cache, cost 0
+- row 4 company_domain: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 4 email: provider_a returned 'four@catchall.invalid' (catch_all, confidence 0.67), held (catch_all_review), not written, cost 1, next
+- row 4 email: provider_b empty, cost 2, next
+- row 4 email: provider_d premium fallback gated to tier_1 accounts, skipped
+- row 4 email: pattern_guess returned 'four@catchall.invalid' (unverified, confidence 0.24), held (hold_unverified), not written, cost 0, next
+- row 4 email: waterfall exhausted, left empty, fail closed
+- row 4 title: filled by provider_a (verified, confidence 0.92), cost 1, stop
+- row 4 linkedin_url: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 4 employee_band: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 5 company_domain: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 5 email: provider_a returned 'five@risky.invalid' (invalid), suppressed, never written, cost 1
+- row 5 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 5 title: filled by provider_a (verified, confidence 0.92), cost 1, stop
+- row 5 linkedin_url: provider_c empty, cost 1, next
+- row 5 linkedin_url: provider_d premium fallback gated to tier_1 accounts, skipped
+- row 5 linkedin_url: waterfall exhausted, left empty, fail closed
+- row 5 employee_band: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 6 company_domain: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 6 email: provider_a returned 'sales@roleco.invalid' (verified, confidence 0.57) [role-based mailbox], held (role_based_hold), not written, cost 1, next
+- row 6 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 6 title: filled by provider_a (verified, confidence 0.92), cost 1, stop
+- row 6 linkedin_url: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 6 employee_band: provider_c empty, cost 1, next
+- row 6 employee_band: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 7 company_domain: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 7 email: provider_a rate limit reached (10/window), deferred, fallback next
+- row 7 email: provider_b timeout (attempt 1), cost 0, retrying
+- row 7 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
+- row 7 title: provider_a rate limit reached (10/window), deferred, fallback next
+- row 7 title: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 7 linkedin_url: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 7 employee_band: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 8 company_domain: provider_b empty, cost 2, next
+- row 8 company_domain: filled by provider_c (verified, confidence 0.90), cost 1, stop
+- row 8 email: provider_a rate limit reached (10/window), deferred, fallback next
+- row 8 email: provider_b empty, cost 2, next
+- row 8 email: filled by provider_d (verified, confidence 0.97), cost 4, stop
+- row 8 title: provider_a rate limit reached (10/window), deferred, fallback next
+- row 8 title: provider_c empty, cost 1, next
+- row 8 title: filled by provider_d (verified, confidence 0.97), cost 4, stop
+- row 8 linkedin_url: provider_c empty, cost 1, next
+- row 8 linkedin_url: filled by provider_d (verified, confidence 0.97), cost 4, stop
+- row 8 employee_band: filled by provider_c (verified, confidence 0.90), cost 1, stop
 
-Total dummy cost units: 12
+Metrics (dummy cost units):
+  total_cost: 73.0
+  enriched_records: 6
+  cost_per_enriched_record: 12.17
+  filled_fields: 28
+  cost_per_filled_field: 2.61
+  wasted_spend_empty_results: 23.0
+  held_candidates: 4
+  suppressed: 1
+  fills_per_attempt_by_field: {'company_domain': 0.67, 'email': 0.31, 'title': 0.67, 'linkedin_url': 0.62, 'employee_band': 0.67}
+  fills_by_provider: {'provider_a': 4, 'provider_b': 10, 'provider_c': 11, 'provider_d': 3}
+  calls_by_provider: {'provider_a': 10, 'provider_b': 17, 'provider_c': 19, 'provider_d': 3, 'pattern_guess': 2}
 
-name,company,email,title,company_domain
-Dummy One,ExampleCo Demo,one@exampleco.invalid,Head of Growth (dummy),exampleco.invalid
-Dummy Two,Sample Inc Demo,two@sample.invalid,VP Sales (dummy),sample.invalid
-Dummy Three,NoData Demo,,,
+Held candidates (review queue, not sequencer-ready):
+  row 2 email three@nodata.invalid via pattern_guess confidence 0.24 reason hold_unverified
+  row 4 email four@catchall.invalid via provider_a confidence 0.67 reason catch_all_review
+  row 4 email four@catchall.invalid via pattern_guess confidence 0.24 reason hold_unverified
+  row 6 email sales@roleco.invalid via provider_a confidence 0.57 reason role_based_hold
+
+name,company,account_tier,company_domain,email,title,linkedin_url,employee_band
+Dummy One,ExampleCo Demo,tier_1,exampleco.invalid,one@exampleco.invalid,Head of Growth (dummy),linkedin.invalid/in/dummy-one,51-200
+Dummy Two,Sample Inc Demo,tier_2,sample.invalid,two@sample.invalid,VP Sales (dummy),linkedin.invalid/in/dummy-two,201-500
+Dummy Three,NoData Demo,tier_3,,,,,
+Dummy One,ExampleCo Demo,tier_1,exampleco.invalid,one@exampleco.invalid,Head of Growth (dummy),linkedin.invalid/in/dummy-one,51-200
+Dummy Four,CatchAll Demo,tier_2,catchall.invalid,,VP Marketing (dummy),linkedin.invalid/in/dummy-four,11-50
+Dummy Five,Risky Demo,tier_2,risky.invalid,five@risky.invalid,Growth Lead (dummy),,201-500
+Dummy Six,RoleCo Demo,tier_2,roleco.invalid,six@roleco.invalid,Head of Sales (dummy),linkedin.invalid/in/dummy-six,501-1000
+Dummy Seven,Timeout Demo,tier_1,timeout.invalid,seven@timeout.invalid,VP Revenue (dummy),linkedin.invalid/in/dummy-seven,51-200
+Dummy Eight,Late Demo,tier_1,late.invalid,eight@late.invalid,VP Growth (dummy),linkedin.invalid/in/dummy-eight,1001-5000
 
 $ python3 -m unittest discover -v
 test_already_filled_row_costs_nothing (test_waterfall.TestWaterfall.test_already_filled_row_costs_nothing) ... ok
-test_custom_results_are_respected (test_waterfall.TestWaterfall.test_custom_results_are_respected) ... ok
-test_exhausted_waterfall_fails_closed (test_waterfall.TestWaterfall.test_exhausted_waterfall_fails_closed) ... ok
+test_budget_guard_skips_expensive_provider (test_waterfall.TestWaterfall.test_budget_guard_skips_expensive_provider) ... ok
+test_catch_all_held_for_review_not_written (test_waterfall.TestWaterfall.test_catch_all_held_for_review_not_written) ... ok
+test_classify_email_states (test_waterfall.TestWaterfall.test_classify_email_states) ... ok
+test_confidence_penalties (test_waterfall.TestWaterfall.test_confidence_penalties) ... ok
+test_domain_resolved_before_email (test_waterfall.TestWaterfall.test_domain_resolved_before_email) ... ok
+test_duplicate_served_from_dedupe_cache (test_waterfall.TestWaterfall.test_duplicate_served_from_dedupe_cache) ... ok
+test_invalid_suppressed_then_fallback_fills (test_waterfall.TestWaterfall.test_invalid_suppressed_then_fallback_fills) ... ok
+test_legacy_tuple_results_still_work (test_waterfall.TestWaterfall.test_legacy_tuple_results_still_work) ... ok
+test_metrics_cost_per_enriched_record (test_waterfall.TestWaterfall.test_metrics_cost_per_enriched_record) ... ok
+test_non_retryable_error_falls_back (test_waterfall.TestWaterfall.test_non_retryable_error_falls_back) ... ok
+test_pattern_guess_held_fail_closed (test_waterfall.TestWaterfall.test_pattern_guess_held_fail_closed) ... ok
+test_person_key_normalises (test_waterfall.TestWaterfall.test_person_key_normalises) ... ok
+test_premium_fallback_gated_by_tier (test_waterfall.TestWaterfall.test_premium_fallback_gated_by_tier) ... ok
+test_provenance_records_provider_confidence_cost (test_waterfall.TestWaterfall.test_provenance_records_provider_confidence_cost) ... ok
+test_rate_limit_defers_to_fallback (test_waterfall.TestWaterfall.test_rate_limit_defers_to_fallback) ... ok
+test_role_based_held_personal_fills (test_waterfall.TestWaterfall.test_role_based_held_personal_fills) ... ok
 test_sample_files_load (test_waterfall.TestWaterfall.test_sample_files_load) ... ok
-test_total_dummy_cost (test_waterfall.TestWaterfall.test_total_dummy_cost) ... ok
-test_unverified_pattern_guess_is_held_not_written (test_waterfall.TestWaterfall.test_unverified_pattern_guess_is_held_not_written) ... ok
+test_timeout_retried_without_charge_then_fills (test_waterfall.TestWaterfall.test_timeout_retried_without_charge_then_fills) ... ok
 test_verified_value_fills_and_stops (test_waterfall.TestWaterfall.test_verified_value_fills_and_stops) ... ok
 
 ----------------------------------------------------------------------
-Ran 7 tests in 0.001s
+Ran 20 tests in 0.012s
 
 OK

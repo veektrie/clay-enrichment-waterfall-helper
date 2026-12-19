@@ -1,4 +1,10 @@
-name,company,email,title,company_domain
-Dummy One,ExampleCo Demo,,,
-Dummy Two,Sample Inc Demo,two@sample.invalid,VP Sales (dummy),sample.invalid
-Dummy Three,NoData Demo,,,
+name,company,account_tier,company_domain,email,title,linkedin_url,employee_band
+Dummy One,ExampleCo Demo,tier_1,,,,,
+Dummy Two,Sample Inc Demo,tier_2,sample.invalid,two@sample.invalid,VP Sales (dummy),linkedin.invalid/in/dummy-two,201-500
+Dummy Three,NoData Demo,tier_3,,,,,
+Dummy One,ExampleCo Demo,tier_1,,,,,
+Dummy Four,CatchAll Demo,tier_2,,,,,
+Dummy Five,Risky Demo,tier_2,,,,,
+Dummy Six,RoleCo Demo,tier_2,,,,,
+Dummy Seven,Timeout Demo,tier_1,,,,,
+Dummy Eight,Late Demo,tier_1,,,,,
