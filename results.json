@@ -1,0 +1,857 @@
+{
+  "synthetic": true,
+  "seed": 42,
+  "dataset": {
+    "n_rows": 3000,
+    "seed": 42,
+    "n_companies": 750,
+    "n_providers": 8,
+    "provider_outcome_cells": 109011,
+    "unique_persons": 2769,
+    "duplicate_rows": 214,
+    "weak_identity_rows": 17,
+    "catch_all_companies": 134,
+    "clean_rows": 2983,
+    "quarantined_rows": 17,
+    "quarantine_reasons": [
+      [
+        "missing_identity"
+      ],
+      [
+        "missing_identity"
+      ],
+      [
+        "missing_identity"
+      ],
+      [
+        "missing_identity"
+      ],
+      [
+        "missing_identity"
+      ]
+    ]
+  },
+  "assumed_value_per_contact_units": 20.0,
+  "marginal_value_scores": {
+    "provider_a": 2.137,
+    "provider_b": 3.708,
+    "provider_c": 1.136,
+    "provider_d": 6.313,
+    "provider_e": 1.648,
+    "provider_f": 4.386,
+    "provider_g": 1.526
+  },
+  "policies": {
+    "cheapest_first": {
+      "total_cost": 20847.0,
+      "unique_correct_sendable": 1587,
+      "unique_correct_purchased": 1499,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 141,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.7995,
+      "cost_per_correct_purchased": 13.91,
+      "wrong_sendable_rate": 0.0816,
+      "held_candidates": 2701,
+      "held_by_reason": {
+        "hold_unverified": 563,
+        "below threshold 0.70": 573,
+        "catch_all_review": 1047,
+        "role_based_hold": 369,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 62
+      },
+      "suppressed": 189,
+      "wasted_spend_total": 12075.5,
+      "waste_share": 0.5792,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 6363.0,
+        "tier_2": 9019.5,
+        "tier_3": 5464.5
+      },
+      "correct_by_tier": {
+        "tier_1": 377,
+        "tier_2": 637,
+        "tier_3": 485
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 16.88,
+        "tier_2": 14.16,
+        "tier_3": 11.27
+      },
+      "cost_by_provider": {
+        "provider_a": 4800.0,
+        "provider_b": 3850.0,
+        "provider_c": 2959.0,
+        "provider_d": 1892.0,
+        "provider_e": 2226.0,
+        "provider_f": 3637.5,
+        "provider_g": 1482.5
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 9988.5,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 20847.0,
+      "email_order": [
+        "provider_g",
+        "provider_a",
+        "provider_e",
+        "provider_b",
+        "provider_f",
+        "provider_d",
+        "pattern_guess"
+      ],
+      "description": "Lowest sticker price first, no stop rules."
+    },
+    "cheapest_first_stop_rules": {
+      "total_cost": 17844.0,
+      "unique_correct_sendable": 1543,
+      "unique_correct_purchased": 1455,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 75,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.7773,
+      "cost_per_correct_purchased": 12.26,
+      "wrong_sendable_rate": 0.0464,
+      "held_candidates": 1647,
+      "held_by_reason": {
+        "hold_unverified": 498,
+        "below threshold 0.70": 573,
+        "catch_all_review": 121,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 62,
+        "role_based_hold": 306
+      },
+      "suppressed": 183,
+      "wasted_spend_total": 9231.0,
+      "waste_share": 0.5173,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 5422.5,
+        "tier_2": 7650.5,
+        "tier_3": 4771.0
+      },
+      "correct_by_tier": {
+        "tier_1": 367,
+        "tier_2": 616,
+        "tier_3": 472
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 14.78,
+        "tier_2": 12.42,
+        "tier_3": 10.11
+      },
+      "cost_by_provider": {
+        "provider_a": 4335.0,
+        "provider_b": 2908.0,
+        "provider_c": 2959.0,
+        "provider_d": 1544.0,
+        "provider_e": 1918.5,
+        "provider_f": 2917.5,
+        "provider_g": 1262.0
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 6985.5,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 17844.0,
+      "email_order": [
+        "provider_g",
+        "provider_a",
+        "provider_e",
+        "provider_b",
+        "provider_f",
+        "provider_d",
+        "pattern_guess"
+      ],
+      "description": "Cheapest-first order with the same stop rules as recommended. The like-for-like comparator."
+    },
+    "coverage_first_ungated": {
+      "total_cost": 35354.0,
+      "unique_correct_sendable": 1725,
+      "unique_correct_purchased": 1637,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 112,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.869,
+      "cost_per_correct_purchased": 21.6,
+      "wrong_sendable_rate": 0.061,
+      "held_candidates": 3175,
+      "held_by_reason": {
+        "below threshold 0.70": 600,
+        "catch_all_review": 1427,
+        "role_based_hold": 436,
+        "suppression_conflict": 55,
+        "below threshold 0.65": 87,
+        "hold_unverified": 570
+      },
+      "suppressed": 231,
+      "wasted_spend_total": 20758.0,
+      "waste_share": 0.5871,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 7587.5,
+        "tier_2": 15002.0,
+        "tier_3": 12764.5
+      },
+      "correct_by_tier": {
+        "tier_1": 395,
+        "tier_2": 674,
+        "tier_3": 568
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 19.21,
+        "tier_2": 22.26,
+        "tier_3": 22.47
+      },
+      "cost_by_provider": {
+        "provider_a": 3718.0,
+        "provider_b": 3806.0,
+        "provider_c": 2959.0,
+        "provider_d": 16020.0,
+        "provider_e": 1707.0,
+        "provider_f": 6520.0,
+        "provider_g": 624.0
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 19311.5,
+        "employee_band": 1286.0,
+        "linkedin_url": 7350.0,
+        "title": 6208.5
+      },
+      "ledger_total": 35354.0,
+      "email_order": [
+        "provider_d",
+        "provider_f",
+        "provider_b",
+        "provider_e",
+        "provider_a",
+        "provider_g",
+        "pattern_guess"
+      ],
+      "description": "Highest assumed coverage first, premium for every tier."
+    },
+    "marginal_value_order": {
+      "total_cost": 20783.5,
+      "unique_correct_sendable": 1605,
+      "unique_correct_purchased": 1517,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 132,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.8086,
+      "cost_per_correct_purchased": 13.7,
+      "wrong_sendable_rate": 0.076,
+      "held_candidates": 2791,
+      "held_by_reason": {
+        "hold_unverified": 574,
+        "below threshold 0.70": 573,
+        "catch_all_review": 1112,
+        "role_based_hold": 391,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 54
+      },
+      "suppressed": 201,
+      "wasted_spend_total": 11820.0,
+      "waste_share": 0.5687,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 6358.0,
+        "tier_2": 8994.0,
+        "tier_3": 5431.5
+      },
+      "correct_by_tier": {
+        "tier_1": 382,
+        "tier_2": 648,
+        "tier_3": 487
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 16.64,
+        "tier_2": 13.88,
+        "tier_3": 11.15
+      },
+      "cost_by_provider": {
+        "provider_a": 4167.0,
+        "provider_b": 3816.0,
+        "provider_c": 3489.0,
+        "provider_d": 1892.0,
+        "provider_e": 2484.0,
+        "provider_f": 3615.0,
+        "provider_g": 1320.5
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 9925.0,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 20783.5,
+      "email_order": [
+        "provider_c",
+        "provider_g",
+        "provider_e",
+        "provider_a",
+        "provider_b",
+        "provider_f",
+        "provider_d",
+        "pattern_guess"
+      ],
+      "description": "Ordered by cost per expected correct hit, no stop rules."
+    },
+    "recommended": {
+      "total_cost": 16772.0,
+      "unique_correct_sendable": 1553,
+      "unique_correct_purchased": 1465,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 46,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.7824,
+      "cost_per_correct_purchased": 11.45,
+      "wrong_sendable_rate": 0.0288,
+      "held_candidates": 1541,
+      "held_by_reason": {
+        "hold_unverified": 433,
+        "below threshold 0.70": 573,
+        "catch_all_review": 123,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 45,
+        "role_based_hold": 280
+      },
+      "suppressed": 169,
+      "wasted_spend_total": 7751.5,
+      "waste_share": 0.4622,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 4846.0,
+        "tier_2": 7392.5,
+        "tier_3": 4533.5
+      },
+      "correct_by_tier": {
+        "tier_1": 369,
+        "tier_2": 625,
+        "tier_3": 471
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 13.13,
+        "tier_2": 11.83,
+        "tier_3": 9.63
+      },
+      "cost_by_provider": {
+        "provider_a": 3856.0,
+        "provider_b": 2622.0,
+        "provider_c": 3404.0,
+        "provider_d": 1092.0,
+        "provider_e": 2443.5,
+        "provider_f": 3212.5,
+        "provider_g": 142.0
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 5913.5,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 16772.0,
+      "email_order": [
+        "provider_c",
+        "provider_e",
+        "provider_a",
+        "provider_f",
+        "provider_b",
+        "pattern_guess"
+      ],
+      "description": "Per-match providers first, stop rules on, premium step dropped. Order chosen on calibration split, checked on holdout."
+    },
+    "recommended_plus_premium": {
+      "total_cost": 17228.0,
+      "unique_correct_sendable": 1558,
+      "unique_correct_purchased": 1470,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 46,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.7849,
+      "cost_per_correct_purchased": 11.72,
+      "wrong_sendable_rate": 0.0287,
+      "held_candidates": 1576,
+      "held_by_reason": {
+        "hold_unverified": 447,
+        "below threshold 0.70": 573,
+        "catch_all_review": 123,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 52,
+        "role_based_hold": 294
+      },
+      "suppressed": 177,
+      "wasted_spend_total": 8187.5,
+      "waste_share": 0.4752,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 5302.0,
+        "tier_2": 7392.5,
+        "tier_3": 4533.5
+      },
+      "correct_by_tier": {
+        "tier_1": 374,
+        "tier_2": 625,
+        "tier_3": 471
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 14.18,
+        "tier_2": 11.83,
+        "tier_3": 9.63
+      },
+      "cost_by_provider": {
+        "provider_a": 3856.0,
+        "provider_b": 2622.0,
+        "provider_c": 3404.0,
+        "provider_d": 1548.0,
+        "provider_e": 2443.5,
+        "provider_f": 3212.5,
+        "provider_g": 142.0
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 6369.5,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 17228.0,
+      "email_order": [
+        "provider_c",
+        "provider_e",
+        "provider_a",
+        "provider_f",
+        "provider_b",
+        "provider_d",
+        "pattern_guess"
+      ],
+      "description": "Recommended plus premium provider_d for tier_1 only. Priced separately so its marginal cost is visible."
+    },
+    "recommended_no_stop_rules": {
+      "total_cost": 19336.5,
+      "unique_correct_sendable": 1597,
+      "unique_correct_purchased": 1509,
+      "prefilled_correct_excluded": 88,
+      "unique_wrong_sendable": 97,
+      "sendable_people_in_dataset": 1985,
+      "coverage_of_sendable": 0.8045,
+      "cost_per_correct_purchased": 12.81,
+      "wrong_sendable_rate": 0.0573,
+      "held_candidates": 2507,
+      "held_by_reason": {
+        "hold_unverified": 500,
+        "below threshold 0.70": 573,
+        "catch_all_review": 959,
+        "role_based_hold": 343,
+        "below threshold 0.65": 87,
+        "suppression_conflict": 45
+      },
+      "suppressed": 174,
+      "wasted_spend_total": 10166.0,
+      "waste_share": 0.5257,
+      "dedupe_cache_rows": 214,
+      "company_cache_hits": 3685,
+      "cost_by_tier": {
+        "tier_1": 5423.0,
+        "tier_2": 8730.5,
+        "tier_3": 5183.0
+      },
+      "correct_by_tier": {
+        "tier_1": 379,
+        "tier_2": 646,
+        "tier_3": 484
+      },
+      "cost_per_correct_by_tier": {
+        "tier_1": 14.31,
+        "tier_2": 13.51,
+        "tier_3": 10.71
+      },
+      "cost_by_provider": {
+        "provider_a": 4333.0,
+        "provider_b": 3582.0,
+        "provider_c": 3489.0,
+        "provider_d": 1092.0,
+        "provider_e": 2728.5,
+        "provider_f": 3970.0,
+        "provider_g": 142.0
+      },
+      "cost_by_field": {
+        "company_domain": 1198.0,
+        "email": 8478.0,
+        "employee_band": 1286.0,
+        "linkedin_url": 4370.0,
+        "title": 4004.5
+      },
+      "ledger_total": 19336.5,
+      "email_order": [
+        "provider_c",
+        "provider_e",
+        "provider_a",
+        "provider_f",
+        "provider_b",
+        "pattern_guess"
+      ],
+      "description": "Same order as recommended, stop rules off. Isolates stop-rule value."
+    }
+  },
+  "coverage_vs_spend": {
+    "assumed_value_per_contact": 20.0,
+    "steps": [
+      {
+        "step": 1,
+        "providers_included": [
+          "provider_c"
+        ],
+        "added_provider": "provider_c",
+        "total_cost": 11348.5,
+        "unique_correct_purchased": 301,
+        "coverage_of_sendable": 0.196,
+        "incremental_cost": 11348.5,
+        "incremental_correct": 301,
+        "marginal_cost_per_incremental_correct": 37.7,
+        "worth_buying_at_assumed_value": false
+      },
+      {
+        "step": 2,
+        "providers_included": [
+          "provider_c",
+          "provider_e"
+        ],
+        "added_provider": "provider_e",
+        "total_cost": 12693.0,
+        "unique_correct_purchased": 931,
+        "coverage_of_sendable": 0.5134,
+        "incremental_cost": 1344.5,
+        "incremental_correct": 630,
+        "marginal_cost_per_incremental_correct": 2.13,
+        "worth_buying_at_assumed_value": true
+      },
+      {
+        "step": 3,
+        "providers_included": [
+          "provider_c",
+          "provider_e",
+          "provider_a"
+        ],
+        "added_provider": "provider_a",
+        "total_cost": 13880.5,
+        "unique_correct_purchased": 1198,
+        "coverage_of_sendable": 0.6479,
+        "incremental_cost": 1187.5,
+        "incremental_correct": 267,
+        "marginal_cost_per_incremental_correct": 4.45,
+        "worth_buying_at_assumed_value": true
+      },
+      {
+        "step": 4,
+        "providers_included": [
+          "provider_c",
+          "provider_e",
+          "provider_a",
+          "provider_f"
+        ],
+        "added_provider": "provider_f",
+        "total_cost": 15320.5,
+        "unique_correct_purchased": 1349,
+        "coverage_of_sendable": 0.7239,
+        "incremental_cost": 1440.0,
+        "incremental_correct": 151,
+        "marginal_cost_per_incremental_correct": 9.54,
+        "worth_buying_at_assumed_value": true
+      },
+      {
+        "step": 5,
+        "providers_included": [
+          "provider_c",
+          "provider_e",
+          "provider_a",
+          "provider_f",
+          "provider_b"
+        ],
+        "added_provider": "provider_b",
+        "total_cost": 16772.0,
+        "unique_correct_purchased": 1465,
+        "coverage_of_sendable": 0.7824,
+        "incremental_cost": 1451.5,
+        "incremental_correct": 116,
+        "marginal_cost_per_incremental_correct": 12.51,
+        "worth_buying_at_assumed_value": true
+      },
+      {
+        "step": 6,
+        "providers_included": [
+          "provider_c",
+          "provider_e",
+          "provider_a",
+          "provider_f",
+          "provider_b",
+          "provider_d"
+        ],
+        "added_provider": "provider_d",
+        "total_cost": 17228.0,
+        "unique_correct_purchased": 1470,
+        "coverage_of_sendable": 0.7849,
+        "incremental_cost": 456.0,
+        "incremental_correct": 5,
+        "marginal_cost_per_incremental_correct": 91.2,
+        "worth_buying_at_assumed_value": false
+      },
+      {
+        "step": 7,
+        "providers_included": [
+          "provider_c",
+          "provider_e",
+          "provider_a",
+          "provider_f",
+          "provider_b",
+          "provider_d",
+          "pattern_guess"
+        ],
+        "added_provider": "pattern_guess",
+        "total_cost": 17228.0,
+        "unique_correct_purchased": 1470,
+        "coverage_of_sendable": 0.7849,
+        "incremental_cost": 0.0,
+        "incremental_correct": 0,
+        "marginal_cost_per_incremental_correct": null,
+        "worth_buying_at_assumed_value": false
+      }
+    ],
+    "stop_after_step": 5
+  },
+  "fixed_budget": {
+    "budget": 6709,
+    "allocations": {
+      "row_order": {
+        "total_cost": 6709.0,
+        "unique_correct_purchased": 500,
+        "cost_per_correct_purchased": 13.42,
+        "coverage_of_sendable": 0.2962,
+        "correct_by_tier": {
+          "tier_1": 120,
+          "tier_2": 219,
+          "tier_3": 161
+        }
+      },
+      "tier_priority": {
+        "total_cost": 6709.0,
+        "unique_correct_purchased": 490,
+        "cost_per_correct_purchased": 13.69,
+        "coverage_of_sendable": 0.2912,
+        "correct_by_tier": {
+          "tier_1": 369,
+          "tier_2": 121
+        }
+      },
+      "tier_seniority_order": {
+        "total_cost": 6709.0,
+        "unique_correct_purchased": 506,
+        "cost_per_correct_purchased": 13.26,
+        "coverage_of_sendable": 0.2992,
+        "correct_by_tier": {
+          "tier_1": 369,
+          "tier_2": 137
+        }
+      }
+    }
+  },
+  "calibration_holdout": {
+    "calibration_cost_per_correct": {
+      "cheapest_first": 13.67,
+      "recommended": 12.7,
+      "marginal_value_order": 13.35,
+      "coverage_first_gated": 14.67,
+      "regional_first": 13.07,
+      "premium_late": 13.57,
+      "per_match_first": 12.7
+    },
+    "chosen_on_calibration": "recommended",
+    "holdout": {
+      "recommended": {
+        "cost_per_correct_purchased": 12.78,
+        "unique_correct_purchased": 736,
+        "total_cost": 9403.5
+      },
+      "cheapest_first": {
+        "cost_per_correct_purchased": 13.45,
+        "unique_correct_purchased": 737,
+        "total_cost": 9914.5
+      }
+    },
+    "calibration_rows": 1492,
+    "holdout_rows": 1491
+  },
+  "provider_overlap": {
+    "pairwise_overlap_share_of_first": {
+      "provider_a x provider_b": 0.655,
+      "provider_a x provider_c": 0.378,
+      "provider_a x provider_d": 0.759,
+      "provider_a x provider_e": 0.546,
+      "provider_a x provider_f": 0.714,
+      "provider_a x provider_g": 0.604,
+      "provider_b x provider_c": 0.234,
+      "provider_b x provider_d": 0.766,
+      "provider_b x provider_e": 0.703,
+      "provider_b x provider_f": 0.713,
+      "provider_b x provider_g": 0.383,
+      "provider_c x provider_d": 0.781,
+      "provider_c x provider_e": 0.556,
+      "provider_c x provider_f": 0.737,
+      "provider_c x provider_g": 0.836,
+      "provider_d x provider_e": 0.545,
+      "provider_d x provider_f": 0.825,
+      "provider_d x provider_g": 0.378,
+      "provider_e x provider_f": 0.706,
+      "provider_e x provider_g": 0.389,
+      "provider_f x provider_g": 0.379
+    },
+    "conditional_hit_rates_recommended_order": {
+      "provider_c": {
+        "standalone_hit_rate": 0.196,
+        "hit_rate_given_earlier_misses": 0.196,
+        "incremental_rows_covered": 585,
+        "eligible_rows": 2983
+      },
+      "provider_e": {
+        "standalone_hit_rate": 0.469,
+        "hit_rate_given_earlier_misses": 0.448,
+        "incremental_rows_covered": 1074,
+        "eligible_rows": 2983
+      },
+      "provider_a": {
+        "standalone_hit_rate": 0.493,
+        "hit_rate_given_earlier_misses": 0.32,
+        "incremental_rows_covered": 424,
+        "eligible_rows": 2983
+      },
+      "provider_f": {
+        "standalone_hit_rate": 0.64,
+        "hit_rate_given_earlier_misses": 0.445,
+        "incremental_rows_covered": 251,
+        "eligible_rows": 1935
+      },
+      "provider_b": {
+        "standalone_hit_rate": 0.575,
+        "hit_rate_given_earlier_misses": 0.24,
+        "incremental_rows_covered": 156,
+        "eligible_rows": 2983
+      },
+      "provider_d": {
+        "standalone_hit_rate": 0.692,
+        "hit_rate_given_earlier_misses": 0.123,
+        "incremental_rows_covered": 10,
+        "eligible_rows": 676
+      }
+    }
+  },
+  "sensitivity": {
+    "prices_minus_25pct": {
+      "total_cost": 12579.0,
+      "cost_per_correct_purchased": 8.59,
+      "unique_correct_purchased": 1465
+    },
+    "prices_plus_25pct": {
+      "total_cost": 20965.0,
+      "cost_per_correct_purchased": 14.31,
+      "unique_correct_purchased": 1465
+    }
+  },
+  "seed_range": {
+    "runs": [
+      {
+        "seed": 1,
+        "cost_per_correct_purchased": 12.55,
+        "cheapest_stop_rules_cost_per_correct": 13.61,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7495,
+        "wrong_sendable_rate": 0.0352
+      },
+      {
+        "seed": 2,
+        "cost_per_correct_purchased": 11.34,
+        "cheapest_stop_rules_cost_per_correct": 12.08,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.784,
+        "wrong_sendable_rate": 0.0301
+      },
+      {
+        "seed": 3,
+        "cost_per_correct_purchased": 12.39,
+        "cheapest_stop_rules_cost_per_correct": 12.76,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7724,
+        "wrong_sendable_rate": 0.0311
+      },
+      {
+        "seed": 4,
+        "cost_per_correct_purchased": 12.3,
+        "cheapest_stop_rules_cost_per_correct": 12.98,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7581,
+        "wrong_sendable_rate": 0.0149
+      },
+      {
+        "seed": 5,
+        "cost_per_correct_purchased": 11.73,
+        "cheapest_stop_rules_cost_per_correct": 12.71,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7793,
+        "wrong_sendable_rate": 0.0312
+      },
+      {
+        "seed": 6,
+        "cost_per_correct_purchased": 11.7,
+        "cheapest_stop_rules_cost_per_correct": 12.53,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7852,
+        "wrong_sendable_rate": 0.0218
+      },
+      {
+        "seed": 7,
+        "cost_per_correct_purchased": 11.64,
+        "cheapest_stop_rules_cost_per_correct": 12.17,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7797,
+        "wrong_sendable_rate": 0.0379
+      },
+      {
+        "seed": 8,
+        "cost_per_correct_purchased": 11.29,
+        "cheapest_stop_rules_cost_per_correct": 12.12,
+        "recommended_wins": true,
+        "coverage_of_sendable": 0.7865,
+        "wrong_sendable_rate": 0.033
+      }
+    ],
+    "cost_per_correct_min": 11.29,
+    "cost_per_correct_max": 12.55,
+    "cost_per_correct_mean": 11.87,
+    "recommended_wins_of_seeds": 8,
+    "n_seeds": 8
+  },
+  "derived": {
+    "stop_rules_saved_units": 2564.5,
+    "stop_rules_contacts_lost": 44,
+    "stop_rules_marginal_cost_per_contact_recovered": 58.28,
+    "premium_step_extra_cost": 456.0,
+    "premium_step_extra_correct": 5,
+    "premium_step_marginal_cost": 91.2
+  }
+}

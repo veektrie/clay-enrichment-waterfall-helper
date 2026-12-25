@@ -2,8 +2,9 @@
 import copy
 import unittest
 
-from waterfall import (DUMMY_ROWS, ProviderResult, classify_email, confidence,
-                       enrich, enrich_detailed, load_dummy_data, person_key)
+from waterfall import (DUMMY_ROWS, Provider, ProviderResult, classify_email,
+                       company_key, confidence, enrich, enrich_detailed,
+                       load_dummy_data, person_key)
 
 
 class TestWaterfall(unittest.TestCase):
@@ -45,10 +46,14 @@ class TestWaterfall(unittest.TestCase):
         self.assertEqual(len(held), 1)
         self.assertLess(held[0]["confidence"], 0.80)
 
-    def test_invalid_suppressed_then_fallback_fills(self):
+    def test_invalid_suppressed_and_cannot_reenter(self):
+        # provider_b returns the same address as verified. A suppressed
+        # value must not re-enter through a later provider: the conflict
+        # is held for review and the field stays empty, fail closed.
         self.assertEqual(len(self.report.suppressed), 1)
-        self.assertEqual(self.rows[5]["email"], "five@risky.invalid")
-        self.assertEqual(self.report.provenance[(5, "email")]["source"], "provider_b")
+        self.assertEqual(self.rows[5]["email"], "")
+        held = [h for h in self.report.held if h["row"] == 5]
+        self.assertEqual([h["reason"] for h in held], ["suppression_conflict"])
 
     def test_role_based_held_personal_fills(self):
         self.assertEqual(self.rows[6]["email"], "six@roleco.invalid")
@@ -82,9 +87,13 @@ class TestWaterfall(unittest.TestCase):
         self.assertEqual(m["total_cost"], 73.0)
         self.assertEqual(m["enriched_records"], 6)
         self.assertEqual(m["cost_per_enriched_record"], 12.17)
-        self.assertEqual(m["filled_fields"], 28)
-        self.assertEqual(m["cost_per_filled_field"], 2.61)
-        self.assertEqual(m["held_candidates"], 4)
+        self.assertEqual(m["filled_fields"], 27)
+        self.assertEqual(m["cost_per_filled_field"], 2.7)
+        self.assertEqual(m["unique_sendable_emails"], 4)
+        self.assertEqual(m["cost_per_unique_sendable_email"], 18.25)
+        self.assertEqual(m["wasted_spend_total"], 28.0)
+        self.assertEqual(m["ledger_total"], m["total_cost"])
+        self.assertEqual(m["held_candidates"], 5)
         self.assertEqual(m["suppressed"], 1)
 
     def test_confidence_penalties(self):
@@ -129,6 +138,83 @@ class TestWaterfall(unittest.TestCase):
         out, log, cost = enrich(rows, {(0, "email", "provider_a"): ("a@x.invalid", True)})
         self.assertEqual(out[0]["email"], "a@x.invalid")
         self.assertEqual(cost, 1.0)
+
+    def test_ledger_reconciles_to_total_and_waste(self):
+        m = self.report.metrics
+        self.assertEqual(round(sum(e["cost"] for e in self.report.ledger), 4),
+                         m["total_cost"])
+        charged_waste = round(sum(e["cost"] for e in self.report.ledger
+                                  if e["outcome"] in ("empty", "held", "suppressed")), 4)
+        self.assertEqual(charged_waste, m["wasted_spend_total"])
+
+    def test_blank_identity_never_dedupes(self):
+        self.assertIsNone(person_key({"name": "", "company": ""}))
+        self.assertIsNone(person_key({"name": "Dummy", "company": ""}))
+        rows = [{"name": "", "company": "", "email": ""},
+                {"name": "", "company": "", "email": ""}]
+        results = {(0, "email", "provider_a"): {"value": "a@x.invalid", "verification": "verified"},
+                   (1, "email", "provider_a"): {"value": "b@y.invalid", "verification": "verified"}}
+        report = enrich_detailed(rows, results)
+        self.assertEqual(report.rows[1]["email"], "b@y.invalid")
+
+    def test_company_cache_buys_domain_once(self):
+        rows = [{"name": "Dummy A", "company": "Acme Demo", "account_tier": "tier_2",
+                 "company_domain": "", "employee_band": ""},
+                {"name": "Dummy B", "company": "Acme Inc", "account_tier": "tier_2",
+                 "company_domain": "", "employee_band": ""}]
+        self.assertEqual(company_key(rows[0]), company_key(rows[1]))
+        results = {(0, "company_domain", "provider_b"): {"value": "acme.invalid", "verification": "verified"},
+                   (0, "employee_band", "provider_c"): {"value": "51-200", "verification": "verified"}}
+        report = enrich_detailed(rows, results)
+        self.assertEqual(report.rows[1]["company_domain"], "acme.invalid")
+        self.assertEqual(report.provenance[(1, "company_domain")]["source"], "company_cache")
+        self.assertEqual(report.metrics["company_cache_hits"], 2)
+        self.assertEqual(report.total_cost, 3.0)
+
+    def test_rate_window_resets_capacity(self):
+        providers = {"provider_a": Provider("provider_a", 1.0, 0.9, rate_limit=1)}
+        waterfall = {"email": ["provider_a"]}
+        rows = [{"name": f"Dummy {i}", "company": f"Co {i}", "email": ""} for i in range(3)]
+        results = {(i, "email", "provider_a"): {"value": f"p{i}@x.invalid",
+                                                "verification": "verified"} for i in range(3)}
+        report = enrich_detailed(rows, results, providers=providers,
+                                 waterfall=waterfall, rate_window_ticks=1)
+        self.assertEqual([r["email"] for r in report.rows],
+                         ["p0@x.invalid", "p1@x.invalid", "p2@x.invalid"])
+
+    def test_per_match_billing_charges_nothing_for_empty(self):
+        providers = {"provider_a": Provider("provider_a", 5.0, 0.9, 100,
+                                            billing_mode="per_match")}
+        rows = [{"name": "Dummy", "company": "X Demo", "email": ""}]
+        report = enrich_detailed(rows, {}, providers=providers,
+                                 waterfall={"email": ["provider_a"]})
+        self.assertEqual(report.total_cost, 0.0)
+        self.assertEqual(report.metrics["wasted_spend_total"], 0.0)
+
+    def test_stop_on_no_domain_saves_email_spend(self):
+        rows = [{"name": "Dummy", "company": "X Demo", "account_tier": "tier_2",
+                 "company_domain": "", "email": ""}]
+        results = {(0, "email", "provider_a"): {"value": "a@x.invalid", "verification": "verified"}}
+        report = enrich_detailed(rows, results, stop_on_no_domain=True)
+        self.assertEqual(report.rows[0]["email"], "")
+        self.assertTrue(any(e["outcome"] == "stop_no_domain" for e in report.ledger))
+
+    def test_stop_on_catch_all_skips_further_providers(self):
+        rows = [{"name": "Dummy", "company": "X Demo", "account_tier": "tier_2",
+                 "company_domain": "x.invalid", "email": ""}]
+        results = {(0, "email", "provider_a"): {"value": "a@x.invalid", "verification": "catch_all"},
+                   (0, "email", "provider_b"): {"value": "a@x.invalid", "verification": "verified"}}
+        report = enrich_detailed(rows, results, stop_on_catch_all=True)
+        self.assertEqual(report.rows[0]["email"], "")
+        self.assertFalse(any(e["provider"] == "provider_b" for e in report.ledger))
+
+    def test_global_budget_guard_caps_run(self):
+        rows = [{"name": f"Dummy {i}", "company": f"Co {i}", "email": ""} for i in range(5)]
+        results = {(i, "email", "provider_a"): {"value": f"p{i}@x.invalid",
+                                                "verification": "verified"} for i in range(5)}
+        report = enrich_detailed(rows, results, waterfall={"email": ["provider_a"]},
+                                 global_budget=2.0)
+        self.assertLessEqual(report.total_cost, 2.0)
 
 
 if __name__ == "__main__":

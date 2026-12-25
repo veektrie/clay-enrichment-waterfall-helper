@@ -1,94 +1,98 @@
 # Clay enrichment waterfall helper
 
-A dummy enrichment waterfall in Python, showing the decision logic I run inside Clay-style tables. Dummy rows, dummy providers and dummy costs only: no API calls, no real people or companies, no client table. Every domain uses `.invalid`.
+Enrichment spend leaks quietly: duplicate imports bought twice, catch-all addresses written as verified, role-based mailboxes sent to a sequencer, premium providers running on accounts that were never worth the credits, and nobody able to say what one usable contact cost. This repo models the controls that fix each leak, then prices the buying decisions on synthetic data at scale.
 
-## The problem
+**Headline result, synthetic data:** on 3,000 synthetic rows, the recommended waterfall buys 1,465 unique, correct, sendable contacts at 11.45 synthetic units each, covering 78.2% of the 1,985 sendable people in the dataset. Against cheapest-first with the same stop rules, it buys more contacts (1,465 against 1,455) for less money (16,772.0 against 17,844.0 units) with fewer wrong addresses (46 against 75). Coverage-first with premium for every tier reaches 86.9% coverage, but its extra contacts cost 108.03 units each against the recommended policy. More coverage is available. The price per extra contact is the decision, and this repo makes that price explicit.
 
-Enrichment spend leaks in more places than the provider bill. You pay twice for the same person imported twice. A catch-all address gets written as verified and bounces in the sequencer. A role-based mailbox (sales@, info@) passes verification and still goes nowhere. A premium provider runs on tier 3 accounts that were never worth the credits. A provider times out, the row is marked empty, and a good account is dropped. And when finance asks what a usable record cost, nobody can answer per record, only per invoice.
+![Coverage versus spend](coverage_spend.svg)
 
-This artefact models the controls that fix each leak, in one auditable run.
+Full decision memo, policy tables and audit: [REPORT.md](REPORT.md). Machine-readable figures: [results.json](results.json). Input rows: [data/synthetic_contacts.csv](data/synthetic_contacts.csv).
+
+## Synthetic data disclosure
+
+Everything is invented and labelled synthetic. No real people, companies, vendors, prices or client data. Domains use `.invalid`, providers are generic (`provider_a` to `provider_g`, plus `pattern_guess`), and costs are synthetic units. Provider coverage, accuracy and false-verified rates are stated assumptions chosen to expose tradeoffs. The results demonstrate the decision method under those assumptions. They rank no real vendor and claim no client outcome.
+
+Dataset: 3,000 rows, 750 companies, 2,769 unique people, 214 duplicate imports, 17 weak-identity rows quarantined, 8 providers, 5 fields, 109,011 pre-generated provider outcome cells. Outcomes are generated before any policy runs, so every policy faces the same world.
+
+## The decision
+
+Recommended email order: `provider_c`, `provider_e`, `provider_a`, `provider_f`, `provider_b`, then `pattern_guess` held for review. Per-match providers run first because empty results are free under that billing mode. Stop rules on. Premium `provider_d` step dropped at an assumed value of 20 units per correct sendable contact.
+
+| Policy | Total cost | Correct purchased | Cost per correct | Coverage | Wrong sendable |
+|---|---:|---:|---:|---:|---:|
+| cheapest_first | 20,847.0 | 1,499 | 13.91 | 80.0% | 141 |
+| cheapest_first_stop_rules | 17,844.0 | 1,455 | 12.26 | 77.7% | 75 |
+| coverage_first_ungated | 35,354.0 | 1,637 | 21.6 | 86.9% | 112 |
+| marginal_value_order | 20,783.5 | 1,517 | 13.7 | 80.9% | 132 |
+| recommended | 16,772.0 | 1,465 | 11.45 | 78.2% | 46 |
+| recommended_plus_premium | 17,228.0 | 1,470 | 11.72 | 78.5% | 46 |
+| recommended_no_stop_rules | 19,336.5 | 1,509 | 12.81 | 80.5% | 97 |
+
+Cost per correct divides total table spend by unique, correct, sendable contacts purchased in the run. Prefilled contacts are excluded from the denominator. Duplicate imports of one person count once. That denominator choice is deliberate: cost per enriched record flatters, because a row with only an employee band is not a contact anyone can email.
+
+Three findings drive the recommendation:
+
+1. **Stop rules pay.** Skipping email spend when no company domain resolves, and stopping for every later contact once a domain is known catch-all, saves 2,564.5 units and gives up 44 correct contacts. Recovering them would cost 58.28 units each, above the assumed 20-unit value. Wrong sendable addresses also fall from 97 to 46. Waste, charged spend on empty, held and suppressed results, is still 46.2% of the recommended bill, stated rather than hidden.
+2. **The premium step does not pay at this value.** `provider_d` for tier 1 adds 5 contacts for 456.0 units, 91.2 units per contact. Keep it only for accounts where a correct contact is worth more than that. The order was selected on a 1,492-row calibration split and checked on 1,491 holdout rows, where recommended cost 12.78 units per correct against 13.45 for cheapest-first, both with stop rules on.
+3. **Later providers add less than their brochure coverage.** In raw pre-generated outcomes among tier-eligible rows, `provider_b` hits 57.5% standalone but only 24.0% of rows earlier providers missed. Provider misses are correlated through shared contact difficulty and shared source groups in the generator. A waterfall planned on independence overstates what later steps buy.
+
+Fixed-budget check: capped at 6,709 units, about 40% of the recommended run, spending in tier-then-seniority order buys 506 correct contacts, against 500 in row order and 490 in tier-priority order. Differences are small on one seed, so this is a mechanism check, not a finding. Tier 1 contacts cost more to enrich (13.13 units per correct, against 11.83 for tier 2 and 9.63 for tier 3). If a tier 1 contact is worth several tier 3 contacts, tier priority can still be right. The repo states the exchange rate instead of assuming it.
+
+Sensitivity: all provider prices down 25% gives 8.59 units per correct, up 25% gives 14.31, with the same contacts bought, because relative prices and stop rules do not move. Across 8 seeds at 1,500 rows, recommended cost per correct ranges from 11.29 to 12.55 units, mean 11.87, and beats cheapest-first with the same stop rules in 8 of 8 seeds. One seed does not carry the claim. Email is also not most of the bill: spend by field is email 5,913.5 units of 16,772.0, with LinkedIn 4,370.0, title 4,004.5, employee band 1,286.0 and domain 1,198.0. The same marginal method should run on title and LinkedIn order next.
 
 ## How it works
 
-Five fields enrich in dependency order: company_domain first (so email can be checked against it), then email, title, linkedin_url, employee_band. Each field has an ordered provider list. Providers carry a dummy cost, a reliability prior, and a rate limit per window. Every returned value is confidence-scored before anything is written:
+Five fields enrich in dependency order: `company_domain` first so email can be checked against it, then `email`, `title`, `linkedin_url`, `employee_band`. Provider configuration is data, not hardcoded branches: cost, reliability prior, rate limit per window, billing mode (per call or per match, which can reverse the best order), tier eligibility and source group.
+
+Every returned value is confidence-scored before anything is written:
 
 ```text
 confidence = 0.45 x provider reliability + 0.55 x verification score, minus penalties
 ```
 
-Verification states score verified 1.00, catch_all 0.55, unknown 0.45, risky 0.30, unverified 0.20, invalid 0.00. Email penalties: role-based mailbox minus 0.35, disposable domain minus 0.50, domain mismatch against the resolved company domain minus 0.25, malformed address scores zero. Write thresholds are per field: email 0.80, domain, title and LinkedIn 0.70, employee band 0.65. Below threshold, the value is held in a review queue with its reason, never written.
+Verification states score verified 1.00, catch_all 0.55, unknown 0.45, risky 0.30, unverified 0.20, invalid 0.00. Email penalties: role-based mailbox minus 0.35, disposable domain minus 0.50, domain mismatch against the resolved company domain minus 0.25, malformed address scores zero. Write thresholds are per field. Below threshold, the value is held in a review queue with its reason, never written.
 
-## Rules
+Controls, each with a test:
 
-| # | Rule | Why |
-|---|------|-----|
-| 1 | Resolve company domain before email | An email on the wrong domain is a wrong person, however verified |
-| 2 | Cheapest reliable provider first, per field | Order is a cost decision, set per field, not a habit |
-| 3 | Already-filled fields skip at cost 0 | Never pay twice for the same field |
-| 4 | Duplicate people serve from a dedupe cache | Same name and company imported twice is one purchase, not two |
-| 5 | Catch-all is held for review, never sequencer-ready | The domain accepts any address, so the mailbox is unproven |
-| 6 | Invalid and disposable results are suppressed | They must not re-enter through a later provider or a re-import |
-| 7 | Role-based mailboxes are held even when verified | Verified and useful are different tests |
-| 8 | Premium fallback (provider_d) is gated to tier_1 accounts | Spend follows account value, not row order |
-| 9 | Transient errors retry once at cost 0, then fall back | A timeout is not an empty result, and errors are not charged |
-| 10 | Rate-limited providers defer to the next provider | The window limit is modelled, so fallback order is tested before it bites |
-| 11 | A per-row budget guard caps spend | One bad row cannot eat the table budget |
-| 12 | Every fill records provenance | Provider, verification, confidence and cost, per field, per row |
-| 13 | Exhausted waterfall leaves the field empty | Fail closed beats a guessed record |
+- **Suppression cannot re-enter.** An address one provider calls invalid stays suppressed even when a later provider calls the same address verified. The conflict is held for review, fail closed. A 9-row worked fixture (`dummy_rows.csv`) shows this case line by line.
+- **Two-level dedupe.** Duplicate people serve from a person cache. Company domain and employee band serve from a company cache, bought once per company: 214 duplicate rows and 3,685 company-cache fields at cost 0 in the recommended run. Blank identities never match each other, name and company must also agree on region and seniority before a cached email is served, and weak rows are quarantined by validation before they can burn spend. Production should key dedupe on a stable person ID or LinkedIn URL where available. The name-based key is a floor, not proof of identity.
+- **Catch-all and role-based holds.** Verified and useful are different tests. Catch-all mailboxes are unproven, role-based mailboxes go nowhere, and neither is sequencer-ready.
+- **Tier-gated premium spend.** Eligibility lives in provider config. Ineligible tiers never reach premium providers, checked in the ledger.
+- **Rate-limit windows with a simulated clock.** Capacity returns in the next window and deferred lookups retry, instead of a limit silently lasting the whole run.
+- **Transient errors retry once at cost 0, then fall back.** A timeout is not an empty result, and errors are not charged.
+- **Budget guards.** Per-row and global caps. No row or run exceeds its cap in tests.
+- **Append-only ledger and provenance.** One event per provider call with row, field, provider, cost, outcome and policy. Every money metric reconciles to the ledger, and every written field traces to a provider, a cache or a pre-existing value. Prefilled values are never overwritten.
+- **Truth stays out of the engine.** The generator keeps true deliverability, right-person labels and reported verification separate, including false verified and false invalid outcomes. Only the evaluator sees truth, so wrong-but-sendable rate is measured, not assumed away: 46 written addresses, 2.9% of written unique contacts, under the recommended policy.
 
-Waterfall in this artefact (dummy cost units): company_domain runs provider_b (2), provider_c (1). Email runs provider_a (1), provider_b (2), provider_d (4, tier_1 only), pattern_guess (0, always held). Title runs provider_a (1), provider_c (1), provider_d (4, tier_1 only). LinkedIn runs provider_c (1), provider_d (4, tier_1 only). Employee band runs provider_c (1), provider_b (2). Provider_a is rate limited to 10 calls per window in the fixture, deliberately, so the deferral path runs.
+## How this maps to a Clay table
 
-## Worked example
+This is Clay-style logic modelled in Python, not a Clay API client. In a Clay table each provider step is an enrichment column with a run condition: run only when the target field is still empty, the account tier is eligible, and no stop rule has fired. Confidence, verification state and hold reason are formula columns beside each step. The write-back column takes the first value that clears its threshold, and only rows marked sendable export to Smartlead or Instantly. Held rows route to a review view with the reason attached. The ledger here is the audit export a Clay table needs before finance will trust the credit bill: one row per provider call, with cost and outcome.
 
-Nine dummy rows, each built to exercise one control: a clean fill, a pre-filled row, a no-data row, an exact duplicate, a catch-all domain, an invalid-then-verified email, a role-based mailbox, a provider timeout with retry, and a tier_1 row that falls through to the premium provider after the rate limit bites.
+## Repository map
 
-```text
-- row 0 email: provider_a empty, cost 1, next
-- row 0 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
-- row 3: duplicate of row 0 (Dummy One), served from dedupe cache, cost 0
-- row 4 email: provider_a returned 'four@catchall.invalid' (catch_all, confidence 0.67), held (catch_all_review), not written, cost 1, next
-- row 5 email: provider_a returned 'five@risky.invalid' (invalid), suppressed, never written, cost 1
-- row 5 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
-- row 6 email: provider_a returned 'sales@roleco.invalid' (verified, confidence 0.57) [role-based mailbox], held (role_based_hold), not written, cost 1, next
-- row 7 email: provider_a rate limit reached (10/window), deferred, fallback next
-- row 7 email: provider_b timeout (attempt 1), cost 0, retrying
-- row 7 email: filled by provider_b (verified, confidence 0.95), cost 2, stop
-- row 8 email: filled by provider_d (verified, confidence 0.97), cost 4, stop
-```
-
-Run metrics, dummy units, computed by the code:
-
-```text
-total_cost: 73.0
-enriched_records: 6
-cost_per_enriched_record: 12.17
-filled_fields: 28
-cost_per_filled_field: 2.61
-wasted_spend_empty_results: 23.0
-held_candidates: 4
-suppressed: 1
-fills_by_provider: provider_a 4, provider_b 10, provider_c 11, provider_d 3
-```
-
-Cost per enriched record is the number that matters: total spend divided by records that gained at least one usable field, duplicates and pre-filled rows excluded. Wasted spend on empty results (23.0 of 73.0) is reported separately, because that is the line item a waterfall reorder attacks first. Full run in `run-log.txt`, generated by running the code.
+| File | Role |
+|---|---|
+| `waterfall.py` | Engine: provider config, confidence, holds, suppression, dedupe, rate windows, budget guards, ledger, provenance |
+| `synthetic.py` | Deterministic generator: correlated coverage, catch-all per domain, segment effects, truth labels |
+| `validation.py` | Input validation and quarantine with reasons |
+| `economics.py` | Evaluator and commercial layer: policies, coverage versus spend, stop rules, budget allocation, calibration and holdout, overlap, sensitivity |
+| `run_analysis.py` | One command regenerates the CSV, `results.json`, `REPORT.md` and the chart |
+| `REPORT.md` | Generated decision report with audit and pilot measurement plan |
+| `dummy_rows.csv`, `dummy_provider_results.json`, `run-log.txt` | 9-row worked fixture, one control per row, readable end to end |
+| `test_waterfall.py`, `test_synthetic_economics.py` | Unit and scale invariants |
 
 ## Run it
 
 ```bash
-python3 waterfall.py            # log, metrics, held queue, enriched CSV
-python3 -m unittest discover -v # 20 tests
+python3 waterfall.py             # 9-row worked fixture, log and metrics
+python3 run_analysis.py          # 3,000-row synthetic analysis, regenerates REPORT.md
+python3 -m unittest discover -v  # full test suite
 ```
 
-Python 3 standard library only. Sample data: `dummy_rows.csv`, `dummy_provider_results.json`. The `enrich()` wrapper keeps the original (rows, log, total_cost) signature; `enrich_detailed()` returns provenance, held candidates, suppressed values and metrics.
+Python 3 standard library only. No API calls, no keys, no network.
 
-## What this proves
+## What this demonstrates, and what it does not
 
-Waterfall design judgement at production depth: dependency-ordered fields, confidence scoring with verification states and penalties, catch-all and role-based handling that protects deliverability, tier-gated premium spend, dedupe before purchase, rate-limit and error fallback, budget guards, field provenance, and cost per enriched record. This is the logic that sits inside a Clay table before rows reach Smartlead or Instantly, and the log is what makes enrichment spend defensible to a client.
+It demonstrates waterfall design judgement with commercial pricing attached: provider order as a cost decision, stop rules measured in units saved and contacts lost, premium spend gated by account value and dropped when its marginal cost exceeds that value, deliverability holds that protect the sequencer, dedupe before purchase, and an audit trail that makes enrichment spend defensible to finance.
 
-## Limits, and what production would need
-
-- Provider results are dummy fixtures, including the timeout and rate-limit cases. Production needs real provider clients with authentication, pagination, backoff with jitter, and circuit breakers per provider.
-- Reliability priors and thresholds here are illustrative. Production should calibrate both from measured fill and bounce data per provider, per field, per segment, and reorder the waterfall from that evidence.
-- The dedupe cache is in-memory for one run. Production should persist it by person key and domain, with a freshness window, so re-imports next month do not re-buy enrichment.
-- Catch-all holds need a downstream decision path: a secondary verification method, a LinkedIn-first sequence, or a deliberate accept with volume caps. Holding forever is a queue, not a strategy.
-- Costs are dummy units. Production should log real credits and currency per provider and report cost per enriched record and cost per sendable email weekly, by tier.
+It does not demonstrate results with any real provider or client. The synthetic assumptions are the argument's premises, stated so a reviewer can challenge them. A live pilot would measure, per provider, field and segment: hit rate given earlier misses, false-verified rate from bounce data, catch-all share by domain, cost per correct contact by tier, and review-queue clearance cost. Production would also need real provider clients with authentication, pagination, backoff with jitter, circuit breakers, a persistent dedupe and suppression store with a freshness window, and a downstream path for catch-all holds, because holding forever is a queue, not a strategy.
