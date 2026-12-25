@@ -79,14 +79,14 @@ This is Clay-style logic modelled in Python, not a Clay API client. In a Clay ta
 | `run_analysis.py` | One command regenerates the CSV, `results.json`, `REPORT.md` and the chart |
 | `REPORT.md` | Generated decision report with audit and pilot measurement plan |
 | `dummy_rows.csv`, `dummy_provider_results.json`, `run-log.txt` | 9-row worked fixture, one control per row, readable end to end |
-| `test_waterfall.py`, `test_synthetic_economics.py` | Unit and scale invariants |
+| `test_waterfall.py`, `test_synthetic_economics.py` | 46 tests: unit and scale invariants |
 
 ## Run it
 
 ```bash
 python3 waterfall.py             # 9-row worked fixture, log and metrics
 python3 run_analysis.py          # 3,000-row synthetic analysis, regenerates REPORT.md
-python3 -m unittest discover -v  # full test suite
+python3 -m unittest discover -v  # 46 tests
 ```
 
 Python 3 standard library only. No API calls, no keys, no network.
